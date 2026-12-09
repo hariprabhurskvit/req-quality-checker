@@ -4,9 +4,9 @@ Usage:  python3 check.py "The ECU shall store the fault code."
 """
 import sys
 
-from reqcheck.rules import check_shall, check_vague_words
+from reqcheck.rules import check_shall, check_vague_words, check_passive
 
-RULES = [check_vague_words, check_shall]
+RULES = [check_vague_words, check_shall, check_passive]
 
 
 def main():
