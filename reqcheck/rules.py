@@ -18,6 +18,8 @@ PASSIVE = re.compile(
     re.IGNORECASE,
 )
 
+# ISO 26262 hygiene: every requirement carries a valid ASIL (QM = not safety-relevant).
+ALLOWED_ASIL = {"QM", "A", "B", "C", "D"}
 
 
 def check_shall(requirement: str) -> list[str]:
@@ -45,4 +47,23 @@ def check_passive(requirement: str) -> list[str]:
     findings = []
     for match in PASSIVE.finditer(requirement):
         findings.append(f"passive voice '{match.group(0)}'")
+    return findings
+
+def check_asil(row: dict) -> list[str]:
+    """Row rule: ASIL must be filled and one of QM, A, B, C, D."""
+    asil = (row.get("asil") or "").strip().upper()
+    if not asil:
+        return ["ASIL missing"]
+    if asil not in ALLOWED_ASIL:
+        return [f"ASIL '{asil}' invalid"]
+    return []
+
+def check_orphans(rows: list[dict]) -> list[tuple[str, str]]:
+    """Dataset rule: every parent_id must point to an existing requirement id."""
+    ids = {row["id"].strip() for row in rows}          # pass 1
+    findings = []
+    for row in rows:                                    # pass 2
+        parent = (row.get("parent_id") or "").strip()
+        if parent and parent not in ids:
+            findings.append((row["id"], f"parent '{parent}' not found"))
     return findings

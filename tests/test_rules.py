@@ -1,5 +1,5 @@
 import pytest
-from reqcheck.rules import check_passive, check_vague_words, check_shall
+from reqcheck.rules import check_passive, check_vague_words, check_shall, check_asil, check_orphans
 
 def test_finds_vague_word():
     assert check_vague_words("The system shall respond fast.") == ["fast"]
@@ -41,3 +41,35 @@ def test_shall(text, expected):
 )
 def test_passive(text, expected):
     assert check_passive(text) == expected
+
+
+@pytest.mark.parametrize(
+    "asil, expected",
+    [
+        ("B",   []),
+        (" b ", []),
+        ("QM",  []),
+        ("",    ["ASIL missing"]),
+        (" ",   ["ASIL missing"]),
+        ("E",   ["ASIL 'E' invalid"]),
+    ],
+    ids=["valid", "spaces-lowercase", "qm", "empty", "blank-space", "invalid"],
+)
+def test_asil(asil, expected):
+    assert check_asil({"id": "SW-1", "asil": asil}) == expected
+
+
+def test_orphan_found():
+    rows = [
+        {"id": "SYS-1", "parent_id": ""},
+        {"id": "SW-4",  "parent_id": "SYS-9"},
+    ]
+    assert check_orphans(rows) == [("SW-4", "parent 'SYS-9' not found")]
+
+
+def test_parent_later_in_list_is_not_orphan():
+    rows = [
+        {"id": "SW-1",  "parent_id": "SYS-1"},   # child first
+        {"id": "SYS-1", "parent_id": ""},        # parent later
+    ]
+    assert check_orphans(rows) == []
