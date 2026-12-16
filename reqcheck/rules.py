@@ -1,4 +1,5 @@
 import re
+from collections import Counter
 
 #INCOSE GtWR: avoid vague, unverifiable terms
 VAGUE_WORDS = [
@@ -67,3 +68,12 @@ def check_orphans(rows: list[dict]) -> list[tuple[str, str]]:
         if parent and parent not in ids:
             findings.append((row["id"], f"parent '{parent}' not found"))
     return findings
+
+def check_duplicates(rows: list[dict]) -> list[tuple[str, str]]:
+    """Dataset rule: flag any requirement ID used more than once."""
+    counts = Counter(row["id"].strip() for row in rows)
+    return [
+        (req_id, f"ID used {n} times")
+        for req_id, n in counts.items()
+        if n > 1
+    ]

@@ -1,5 +1,5 @@
 import pytest
-from reqcheck.rules import check_passive, check_vague_words, check_shall, check_asil, check_orphans
+from reqcheck.rules import check_duplicates, check_passive, check_vague_words, check_shall, check_asil, check_orphans
 
 def test_finds_vague_word():
     assert check_vague_words("The system shall respond fast.") == ["fast"]
@@ -73,3 +73,13 @@ def test_parent_later_in_list_is_not_orphan():
         {"id": "SYS-1", "parent_id": ""},        # parent later
     ]
     assert check_orphans(rows) == []
+
+@pytest.mark.parametrize("ids, expected", [
+    (["SYS-1", "SYS-2"], []),
+    (["SYS-3", "SYS-3"], [("SYS-3", "ID used 2 times")]),
+    (["SYS-3"] * 3,      [("SYS-3", "ID used 3 times")]),
+    (["SYS-3", "SYS-3 "], [("SYS-3", "ID used 2 times")]),
+])
+def test_check_duplicates(ids, expected):
+    rows = [{"id": i} for i in ids]
+    assert check_duplicates(rows) == expected

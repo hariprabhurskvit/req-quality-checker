@@ -7,4 +7,4 @@ SW-2,SW,The wiper speed shall be selected from the rain level.,SYS-1,B
 SW-3,SW,The DiagMgr component shall write the fault code to NvM within 100 ms.,SYS-2,
 SW-4,SW,The LightCtrl component shall switch on the low beam when it is dark.,SYS-9,A
 SW-5,SW,The DiagMgr component stores the fault code fast.,SYS-2, 
-SW-6,SW,"The HmiMgr component shall display warning W-12, W-13 and W-14 within 200 ms.",SYS-3,QM
+SW-6,SW,"The HmiMgr component shall display warning W-12, W-13 and W-14 within 200 ms.",SYS-3,QMSYS-3,SYS,The system shall log each wiper fault within 100 ms.,,B
