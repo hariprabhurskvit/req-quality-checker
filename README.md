@@ -30,7 +30,19 @@ python3 -m pytest -q
 ## Sample output
 
 ```text
-<!-- paste your real check.py output here -->
+SW-5   check_shall        missing 'shall'
+SW-5   check_asil         ASIL missing
+SW-6   check_asil         ASIL 'QMSYS-3' invalid
+SW-4   check_orphans      parent 'SYS-9' not found
+
+Rule               Findings
+check_shall               3
+check_asil                3
+check_passive             2
+check_vague_words         2
+check_orphans             1
+
+9 requirements, 7 with findings, 11 findings in total
 ```
 
 The sample CSV contains 10 synthetic SYS/SW requirements with planted defects.
