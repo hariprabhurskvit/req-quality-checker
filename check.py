@@ -7,9 +7,9 @@ import csv
 import sys
 from collections import Counter
 
-from reqcheck.rules import check_duplicates, check_shall, check_vague_words, check_passive, check_asil, check_orphans
+from reqcheck.rules import check_duplicates, check_shall, check_vague_words, check_passive, check_ears, check_asil, check_orphans
 
-TEXT_RULES = [check_vague_words, check_shall, check_passive]   # get one text
+TEXT_RULES = [check_vague_words, check_shall, check_passive, check_ears]   # get one text
 ROW_RULES = [check_asil]                                         # get one row
 DATASET_RULES = [check_orphans, check_duplicates]                                  # get all rows
 

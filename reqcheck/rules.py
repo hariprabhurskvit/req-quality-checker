@@ -18,6 +18,8 @@ PASSIVE = re.compile(
     rf"\b{BE_VERBS}\s+(?:\w+ly\s+)?(\w+ed|{IRREGULAR})\b",
     re.IGNORECASE,
 )
+EVENT  = re.compile(r"^When\b[^,]+,\s*the\b.*\bshall\b", re.IGNORECASE)
+HIDDEN = re.compile(r"\bwhen\b", re.IGNORECASE)
 
 # ISO 26262 hygiene: every requirement carries a valid ASIL (QM = not safety-relevant).
 ALLOWED_ASIL = {"QM", "A", "B", "C", "D"}
@@ -49,6 +51,14 @@ def check_passive(requirement: str) -> list[str]:
     for match in PASSIVE.finditer(requirement):
         findings.append(f"passive voice '{match.group(0)}'")
     return findings
+
+
+def check_ears(requirement: str) -> list[str]:
+    """EARS event-driven check: a 'when' trigger must lead as 'When <trigger>, the <system> shall ...'."""
+    text = requirement.strip()
+    if HIDDEN.search(text) and not EVENT.match(text):
+        return ["hidden trigger 'when': use 'When <trigger>, the <system> shall <response>'"]
+    return []
 
 def check_asil(row: dict) -> list[str]:
     """Row rule: ASIL must be filled and one of QM, A, B, C, D."""

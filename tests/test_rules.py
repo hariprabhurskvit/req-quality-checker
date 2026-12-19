@@ -1,5 +1,5 @@
 import pytest
-from reqcheck.rules import check_duplicates, check_passive, check_vague_words, check_shall, check_asil, check_orphans
+from reqcheck.rules import check_duplicates, check_ears, check_passive, check_vague_words, check_shall, check_asil, check_orphans
 
 def test_finds_vague_word():
     assert check_vague_words("The system shall respond fast.") == ["fast"]
@@ -83,3 +83,14 @@ def test_parent_later_in_list_is_not_orphan():
 def test_check_duplicates(ids, expected):
     rows = [{"id": i} for i in ids]
     assert check_duplicates(rows) == expected
+
+@pytest.mark.parametrize("text, expected", [
+    ("When the hazard switch is pressed, the BodyCtrl ECU shall activate all turn indicators within 100 ms.", 0),
+    ("When a CAN wake-up frame is received, the BodyCtrl ECU shall enter normal mode within 50 ms.", 0),
+    ("The LightCtrl SWC shall toggle the LED when the button interrupt occurs.", 1),   # hidden trigger
+    ("The BodyCtrl ECU shall store the last wiper setting.", 0),                        # ubiquitous
+    ("The BodyCtrl ECU shall log a fault whenever the voltage drops.", 0),              # boundary: "whenever" is not "when"
+    ("If the button is pressed, the LED shall toggle.", 0),                             # known limit, kit #7
+])
+def test_check_ears(text, expected):
+    assert len(check_ears(text)) == expected
