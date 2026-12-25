@@ -20,8 +20,10 @@ def test_multiple_vague_words():
         ("The ECU should store the fault code.",         ["missing 'shall'", "weak modal 'should'"]),
         ("The ECU shall store and may log the code.",    ["weak modal 'may'"]),
         ("The tank level stays shallow.",                ["missing 'shall'"]),
+        ("The ECU shall send the CAN frame.",            []),
+        ("The ECU shall send the frame and can log it.", ["weak modal 'can'"]),
     ],
-    ids=["clean", "uppercase", "missing", "should", "shall+may", "shallow-boundary"],
+    ids=["clean", "uppercase", "missing", "should", "shall+may", "shallow-boundary", "CAN-acronym", "can-modal"],
 )
 def test_shall(text, expected):
     assert check_shall(text) == expected
@@ -36,8 +38,11 @@ def test_shall(text, expected):
         ("The ECU shall store the code when the ignition is switched off.", ["passive voice 'is switched'"]),
         ("The bed is ready.",                                       []),
         ("The ECU shall enter sleep mode when the bus is idle.",   []),
+        ("When the switch is pressed, the ECU shall activate the indicators.", []),
+        ("When the switch is pressed, the lamp shall be activated.", ["passive voice 'be activated'"]),
+        ("The fault code is stored by the ECU.", ["passive voice 'is stored'"]),
     ],
-    ids=["active", "passive-ed", "adverb", "irregular-sent", "in-condition", "no-participle", "is-idle"],
+    ids=["active", "passive-ed", "adverb", "irregular-sent", "in-condition", "no-participle", "is-idle", "trigger-clause", "trigger-and-passive", "no-shall-fallback"],
 )
 def test_passive(text, expected):
     assert check_passive(text) == expected
@@ -90,7 +95,12 @@ def test_check_duplicates(ids, expected):
     ("The LightCtrl SWC shall toggle the LED when the button interrupt occurs.", 1),   # hidden trigger
     ("The BodyCtrl ECU shall store the last wiper setting.", 0),                        # ubiquitous
     ("The BodyCtrl ECU shall log a fault whenever the voltage drops.", 0),              # boundary: "whenever" is not "when"
-    ("If the button is pressed, the LED shall toggle.", 0),                             # known limit, kit #7
+    ("If the button is pressed, the LED shall toggle.", 0),
+    ("While the ECU is in sleep mode, the BodyCtrl ECU shall keep the CAN transceiver in standby.", 0),
+    ("The LightCtrl SWC shall keep the low beam on while the ignition is on.", 1),   # hidden state
+    ("The BodyCtrl ECU shall log the fault; meanwhile the LED stays on.", 0),        # boundary
+    pytest.param("While the ignition is on, when the button is pressed, the BodyCtrl ECU shall toggle the LED.", 0,
+                 marks=pytest.mark.xfail(reason="complex EARS pattern (While + When) not supported yet")),                                                         # known limit, kit #7
 ])
 def test_check_ears(text, expected):
     assert len(check_ears(text)) == expected

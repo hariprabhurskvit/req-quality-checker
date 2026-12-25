@@ -9,7 +9,7 @@ VAGUE_WORDS = [
 
 #INCOSE: right use of the word "shall" in requirements
 SHALL = re.compile(r"\bshall\b", re.IGNORECASE)
-WEAK_MODALS = re.compile(r"\b(can|may|might|should|could)\b", re.IGNORECASE)    
+WEAK_MODALS = re.compile(r"\b(can|may|might|should|could)\b")    
 
 # INCOSE GtWR: use active voice -- name the actor that does the action.
 BE_VERBS = r"(?:be|is|are|was|were|been|being)"
@@ -18,8 +18,8 @@ PASSIVE = re.compile(
     rf"\b{BE_VERBS}\s+(?:\w+ly\s+)?(\w+ed|{IRREGULAR})\b",
     re.IGNORECASE,
 )
-EVENT  = re.compile(r"^When\b[^,]+,\s*the\b.*\bshall\b", re.IGNORECASE)
-HIDDEN = re.compile(r"\bwhen\b", re.IGNORECASE)
+# EARS: keyword -> what it introduces. The keyword must lead the sentence.
+EARS_KEYWORDS = {"when": "trigger", "while": "state"}
 
 # ISO 26262 hygiene: every requirement carries a valid ASIL (QM = not safety-relevant).
 ALLOWED_ASIL = {"QM", "A", "B", "C", "D"}
@@ -47,8 +47,10 @@ def check_vague_words(requirement: str) -> list[str]:
 
 def check_passive(requirement: str) -> list[str]:
     """INCOSE R2-style check: flag passive voice (be-verb + past participle)."""
+    _, _, after = requirement.partition("shall")   # NEW
+    scope = after or requirement                   # NEW
     findings = []
-    for match in PASSIVE.finditer(requirement):
+    for match in PASSIVE.finditer(scope):          # CHANGED: was requirement
         findings.append(f"passive voice '{match.group(0)}'")
     return findings
 
@@ -56,9 +58,13 @@ def check_passive(requirement: str) -> list[str]:
 def check_ears(requirement: str) -> list[str]:
     """EARS event-driven check: a 'when' trigger must lead as 'When <trigger>, the <system> shall ...'."""
     text = requirement.strip()
-    if HIDDEN.search(text) and not EVENT.match(text):
-        return ["hidden trigger 'when': use 'When <trigger>, the <system> shall <response>'"]
-    return []
+    findings = []
+    for keyword, part in EARS_KEYWORDS.items():
+        present = re.search(rf"\b{keyword}\b", text, re.IGNORECASE)
+        leads = re.match(rf"{keyword}\b[^,]+,\s*the\b.*\bshall\b", text, re.IGNORECASE)
+        if present and not leads:
+            findings.append(f"hidden {part} '{keyword}': use '{keyword.capitalize()} <{part}>, the <system> shall <response>'")
+    return findings
 
 def check_asil(row: dict) -> list[str]:
     """Row rule: ASIL must be filled and one of QM, A, B, C, D."""

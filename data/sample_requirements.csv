@@ -11,6 +11,7 @@ SW-6,SW,"The HmiMgr component shall display warning W-12, W-13 and W-14 within 2
 SYS-3,SYS,The system shall log each wiper fault within 100 ms.,,B
 SW-10,SW,"When the hazard switch is pressed, the BodyCtrl ECU shall activate all turn indicators within 100 ms.",SYS-1,B
 SW-11,SW,"When a CAN wake-up frame is received, the BodyCtrl ECU shall enter normal mode within 50 ms.",SYS-1,B
-SW-12,SW,The LightCtrl SWC shall toggle the LED when the button interrupt occurs.,SYS-1,BSW-13,SW,"While the BodyCtrl ECU is in sleep mode, the BodyCtrl ECU shall keep the CAN transceiver in standby.",SYS-1,B
+SW-12,SW,The LightCtrl SWC shall toggle the LED when the button interrupt occurs.,SYS-1,B
+SW-13,SW,"While the BodyCtrl ECU is in sleep mode, the BodyCtrl ECU shall keep the CAN transceiver in standby.",SYS-1,B
 SW-14,SW,The LightCtrl SWC shall keep the low beam on while the ignition is on.,SYS-1,B
 SW-15,SW,"While the driver door opens, the BodyCtrl ECU shall switch on the interior light within 100 ms.",SYS-1,QM

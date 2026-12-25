@@ -15,6 +15,7 @@ by a systems engineer (MBSE, automotive E/E, ASPICE).
 | ROW     | ASIL            | missing or invalid ASIL (allowed: QM, A–D)      |
 | DATASET | orphan          | parent_id pointing to a non-existent requirement |
 | DATASET | duplicate ID    | the same ID used more than once                 |
+| TEXT | EARS | "when" / "while" conditions that do not lead the sentence |
 
 ## Quickstart
 
@@ -30,19 +31,25 @@ python3 -m pytest -q
 ## Sample output
 
 ```text
+SW-4   check_ears         hidden trigger 'when': use 'When <trigger>, the <system> shall <response>'
+SW-5   check_vague_words  fast
 SW-5   check_shall        missing 'shall'
 SW-5   check_asil         ASIL missing
-SW-6   check_asil         ASIL 'QMSYS-3' invalid
+SW-12  check_ears         hidden trigger 'when': use 'When <trigger>, the <system> shall <response>'
+SW-14  check_ears         hidden state 'while': use 'While <state>, the <system> shall <response>'
 SW-4   check_orphans      parent 'SYS-9' not found
+SYS-3  check_duplicates   ID used 2 times
 
 Rule               Findings
 check_shall               3
-check_asil                3
+check_ears                3
 check_passive             2
 check_vague_words         2
+check_asil                2
 check_orphans             1
+check_duplicates          1
 
-9 requirements, 7 with findings, 11 findings in total
+16 requirements, 8 with findings, 14 findings in total
 ```
 
 The sample CSV contains 10 synthetic SYS/SW requirements with planted defects.
@@ -63,6 +70,7 @@ means writing one function and registering it in `check.py`.
 - Regex heuristics, not language understanding — expect some false positives/negatives.
 - English requirements only.
 - Passive-voice detection covers regular and common irregular participles only.
+- Complex EARS (While + When) gives false positives; conditions after "shall" can trigger the passive rule.
 
 ## Roadmap
 
