@@ -7,10 +7,10 @@ SW-2,SW,The wiper speed shall be selected from the rain level.,SYS-1,B
 SW-3,SW,The DiagMgr component shall write the fault code to NvM within 100 ms.,SYS-2,
 SW-4,SW,The LightCtrl component shall switch on the low beam when it is dark.,SYS-9,A
 SW-5,SW,The DiagMgr component stores the fault code fast.,SYS-2, 
-SW-6,SW,"The HmiMgr component shall display warning W-12, W-13 and W-14 within 200 ms.",SYS-3,QMSYS-3,SYS,The system shall log each wiper fault within 100 ms.,,B
-SW-10,SW,"When the hazard switch is pressed, the BodyCtrl ECU shall activate all turn indicators within 100 ms.",SYS-1,B
 SW-6,SW,"The HmiMgr component shall display warning W-12, W-13 and W-14 within 200 ms.",SYS-3,QM
 SYS-3,SYS,The system shall log each wiper fault within 100 ms.,,B
 SW-10,SW,"When the hazard switch is pressed, the BodyCtrl ECU shall activate all turn indicators within 100 ms.",SYS-1,B
 SW-11,SW,"When a CAN wake-up frame is received, the BodyCtrl ECU shall enter normal mode within 50 ms.",SYS-1,B
-SW-12,SW,The LightCtrl SWC shall toggle the LED when the button interrupt occurs.,SYS-1,B
+SW-12,SW,The LightCtrl SWC shall toggle the LED when the button interrupt occurs.,SYS-1,BSW-13,SW,"While the BodyCtrl ECU is in sleep mode, the BodyCtrl ECU shall keep the CAN transceiver in standby.",SYS-1,B
+SW-14,SW,The LightCtrl SWC shall keep the low beam on while the ignition is on.,SYS-1,B
+SW-15,SW,"While the driver door opens, the BodyCtrl ECU shall switch on the interior light within 100 ms.",SYS-1,QM
