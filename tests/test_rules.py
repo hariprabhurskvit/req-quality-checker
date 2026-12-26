@@ -1,5 +1,5 @@
 import pytest
-from reqcheck.rules import check_duplicates, check_ears, check_passive, check_vague_words, check_shall, check_asil, check_orphans
+from reqcheck.rules import check_duplicates, check_ears, check_passive, check_vague_words, check_shall, check_asil, check_orphans, check_timing
 
 def test_finds_vague_word():
     assert check_vague_words("The system shall respond fast.") == ["fast"]
@@ -107,3 +107,16 @@ def test_check_duplicates(ids, expected):
 ])
 def test_check_ears(text, expected):
     assert len(check_ears(text)) == expected
+
+@pytest.mark.parametrize("text, expected", [
+    ("The ECU shall send the frame within 100 ms.",       []),
+    ("The ECU shall send the frame within 100ms.",        []),
+    ("The ECU shall send the frame within 1.5 s.",        []),
+    ("The ECU shall send the frame within 100.",          ["'within 100' has no time unit"]),
+    ("The ECU shall send the frame within 100 after wake-up.", ["'within 100' has no time unit"]),
+    ("The ECU shall react immediately.",                  ["timing 'immediately' is not measurable: give number + unit"]),
+    ("The ECU shall send the frame cyclically every 10 ms.", []),
+    ("The ECU shall store the fault code.",               []),
+], ids=["ok", "no-space", "decimal", "no-unit", "word-not-unit", "vague", "vague-but-measured", "no-timing"])
+def test_timing(text, expected):
+    assert check_timing(text) == expected

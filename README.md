@@ -15,7 +15,9 @@ by a systems engineer (MBSE, automotive E/E, ASPICE).
 | ROW     | ASIL            | missing or invalid ASIL (allowed: QM, A–D)      |
 | DATASET | orphan          | parent_id pointing to a non-existent requirement |
 | DATASET | duplicate ID    | the same ID used more than once                 |
-| TEXT | EARS | "when" / "while" conditions that do not lead the sentence |
+| TEXT    | EARS            | "when" / "while" / "if … then" conditions not in EARS form |
+| TEXT    | timing          | vague timing ("cyclically") and limits without a unit ("within 100") |
+
 
 ## Quickstart
 
@@ -31,28 +33,37 @@ python3 -m pytest -q
 ## Sample output
 
 ```text
-SW-4   check_ears         hidden trigger 'when': use 'When <trigger>, the <system> shall <response>'
+SYS-1  check_passive      passive voice 'is detected'
+SYS-3  check_vague_words  appropriate
+SYS-3  check_shall        missing 'shall'
+SYS-3  check_shall        weak modal 'should'
+SW-2   check_passive      passive voice 'be selected'
+SW-3   check_asil         ASIL missing
+SW-4   check_ears         trigger 'when' not in EARS form: use 'When <trigger>, the <system> shall <response>'
 SW-5   check_vague_words  fast
 SW-5   check_shall        missing 'shall'
 SW-5   check_asil         ASIL missing
-SW-12  check_ears         hidden trigger 'when': use 'When <trigger>, the <system> shall <response>'
-SW-14  check_ears         hidden state 'while': use 'While <state>, the <system> shall <response>'
+SW-12  check_ears         trigger 'when' not in EARS form: use 'When <trigger>, the <system> shall <response>'
+SW-14  check_ears         state 'while' not in EARS form: use 'While <state>, the <system> shall <response>'
+SW-17  check_ears         unwanted condition 'if' not in EARS form: use 'If <unwanted condition>, then the <system> shall <response>'
+SW-18  check_timing       timing 'cyclically' is not measurable: give number + unit
+SW-19  check_timing       'within 100' has no time unit
 SW-4   check_orphans      parent 'SYS-9' not found
 SYS-3  check_duplicates   ID used 2 times
 
 Rule               Findings
+check_ears                4
 check_shall               3
-check_ears                3
 check_passive             2
 check_vague_words         2
 check_asil                2
+check_timing              2
 check_orphans             1
 check_duplicates          1
 
-16 requirements, 8 with findings, 14 findings in total
-```
+20 requirements, 11 with findings, 17 findings in total```
 
-The sample CSV contains 10 synthetic SYS/SW requirements with planted defects.
+The sample CSV contains 20 synthetic SYS/SW requirements with planted defects.
 
 ## Design
 
@@ -71,6 +82,7 @@ means writing one function and registering it in `check.py`.
 - English requirements only.
 - Passive-voice detection covers regular and common irregular participles only.
 - Complex EARS (While + When) gives false positives; conditions after "shall" can trigger the passive rule.
+- "within 5 km/h" is flagged as a missing time unit; "check if" is flagged as a condition (write "whether").
 
 ## Roadmap
 
