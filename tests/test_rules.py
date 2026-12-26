@@ -100,7 +100,7 @@ def test_check_duplicates(ids, expected):
     ("The LightCtrl SWC shall keep the low beam on while the ignition is on.", 1),   # hidden state
     ("The BodyCtrl ECU shall log the fault; meanwhile the LED stays on.", 0),        # boundary
     pytest.param("While the ignition is on, when the button is pressed, the BodyCtrl ECU shall toggle the LED.", 0,
-                 marks=pytest.mark.xfail(reason="complex EARS pattern (While + When) not supported yet")),                                                         # known limit, kit #7
+                 marks=pytest.mark.xfail(reason="complex EARS pattern (While + When) not supported yet")),   # known limit, kit #7                                                       # known limit, kit #7
 ])
 def test_check_ears(text, expected):
     assert len(check_ears(text)) == expected

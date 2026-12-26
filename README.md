@@ -76,7 +76,7 @@ means writing one function and registering it in `check.py`.
 
 - [ ] EARS pattern classification (event-driven, state-driven, unwanted behaviour, …)
 - [ ] Severity levels (error / info) to avoid alarm fatigue
-- [ ] Shared test data via pytest fixtures
+- [x] Shared test data via pytest fixtures
 - [ ] HTML / Excel report
 - [ ] Requirement ↔ test traceability check
 - [ ] GitHub Actions CI with a tests-passing badge
