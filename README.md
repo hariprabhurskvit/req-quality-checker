@@ -61,7 +61,8 @@ check_timing              2
 check_orphans             1
 check_duplicates          1
 
-20 requirements, 11 with findings, 17 findings in total```
+20 requirements, 11 with findings, 17 findings in total
+```
 
 The sample CSV contains 20 synthetic SYS/SW requirements with planted defects.
 
