@@ -19,7 +19,11 @@ PASSIVE = re.compile(
     re.IGNORECASE,
 )
 # EARS: keyword -> what it introduces. The keyword must lead the sentence.
-EARS_KEYWORDS = {"when": "trigger", "while": "state"}
+EARS_KEYWORDS = {
+    "when":  ("trigger", ""),
+    "while": ("state", ""),
+    "if":    ("unwanted condition", "then "),
+}
 
 # ISO 26262 hygiene: every requirement carries a valid ASIL (QM = not safety-relevant).
 ALLOWED_ASIL = {"QM", "A", "B", "C", "D"}
@@ -56,14 +60,14 @@ def check_passive(requirement: str) -> list[str]:
 
 
 def check_ears(requirement: str) -> list[str]:
-    """EARS event-driven check: a 'when' trigger must lead as 'When <trigger>, the <system> shall ...'."""
+    """EARS check: 'when' (event), 'while' (state) and 'if ... then' (unwanted) must lead the sentence."""
     text = requirement.strip()
     findings = []
-    for keyword, part in EARS_KEYWORDS.items():
+    for keyword, (part, link) in EARS_KEYWORDS.items():
         present = re.search(rf"\b{keyword}\b", text, re.IGNORECASE)
-        leads = re.match(rf"{keyword}\b[^,]+,\s*the\b.*\bshall\b", text, re.IGNORECASE)
+        leads = re.match(rf"{keyword}\b[^,]+,\s*{link}the\b.*\bshall\b", text, re.IGNORECASE)
         if present and not leads:
-            findings.append(f"hidden {part} '{keyword}': use '{keyword.capitalize()} <{part}>, the <system> shall <response>'")
+            findings.append(f"{part} '{keyword}' not in EARS form: use '{keyword.capitalize()} <{part}>, {link}the <system> shall <response>'")
     return findings
 
 def check_asil(row: dict) -> list[str]:

@@ -95,7 +95,10 @@ def test_check_duplicates(ids, expected):
     ("The LightCtrl SWC shall toggle the LED when the button interrupt occurs.", 1),   # hidden trigger
     ("The BodyCtrl ECU shall store the last wiper setting.", 0),                        # ubiquitous
     ("The BodyCtrl ECU shall log a fault whenever the voltage drops.", 0),              # boundary: "whenever" is not "when"
-    ("If the button is pressed, the LED shall toggle.", 0),
+    ("If the button is pressed, the LED shall toggle.", 1),                             # "then" missing
+    ("If the CAN timeout occurs, then the WiperCtrl component shall enter fail-safe mode.", 0),
+    ("The LightCtrl SWC shall switch on the low beam if the sensor signal is invalid.", 1),  # hidden condition
+    ("The BodyCtrl ECU shall verify the signature of the new software.", 0),            # boundary: "verify" contains "if"
     ("While the ECU is in sleep mode, the BodyCtrl ECU shall keep the CAN transceiver in standby.", 0),
     ("The LightCtrl SWC shall keep the low beam on while the ignition is on.", 1),   # hidden state
     ("The BodyCtrl ECU shall log the fault; meanwhile the LED stays on.", 0),        # boundary
